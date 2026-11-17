@@ -30,7 +30,7 @@ public class ChatController(ChatClient chat, ILogger<ChatController> logger) : C
         var options = new ChatCompletionOptions
         {
             Temperature = request.Temperature ?? 0.2f, // low = consistent, factual answers
-            MaxOutputTokenCount = 30                   // hard ceiling on cost and response time
+            MaxOutputTokenCount = 400                   // hard ceiling on cost and response time
         };
 
         var timer = Stopwatch.StartNew();
