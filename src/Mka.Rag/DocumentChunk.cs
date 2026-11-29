@@ -23,5 +23,5 @@ public class DocumentChunk
     public string Content {get; set;} ="";
 
     [VectorSearchField(VectorSearchDimensions = 1536, VectorSearchProfileName = KnowledgeIndex.VectorProfile)] // 1536 = size of text-embedding-3-small
-    public ReadOnlyMemory<float> ContentVector {get;set;} 
+    public float[] ContentVector { get; set; } = [];
 }
