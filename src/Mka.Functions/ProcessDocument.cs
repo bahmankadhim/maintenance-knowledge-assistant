@@ -46,7 +46,7 @@ public class ProcessDocument(
                 ChunkIndex = chunk.Index,
                 PageNumber = chunk.PageNumber,
                 Content = chunk.Content,
-                ContentVector = embedding.ToFloats()
+                ContentVector = embedding.ToFloats().ToArray()
             });
 
             await index.UploadAsync(docs, ct);
