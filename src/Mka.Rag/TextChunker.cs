@@ -24,14 +24,17 @@ public static class TextChunker
                 foreach (var piece in SplitLong(paragraph, maxChars))
                 {
                     // Adding this piece would make the chunk too big: close it and start a new one.
-                    if (current.Length > 0 && current.Length + piece.Length + 2 > maxChars)
+                    if (current.Length > 0)
                     {
-                        chunks.Add(new TextChunk(chunks.Count, page.PageNumber, current.ToString()));
-                        var overlap = Tail(current.ToString(), overlapChars);
-                        current.Clear().Append(overlap);
+                        if (current.Length + piece.Length + 2 > maxChars)
+                        {
+                            chunks.Add(new TextChunk(chunks.Count, page.PageNumber, current.ToString()));
+                            var overlap = Tail(current.ToString(), overlapChars);
+                            current.Clear().Append(overlap);
+                        }
+                        current.Append("\n\n");
                     }
 
-                    if (current.Length > 0) current.Append("\n\n");
                     current.Append(piece);
                 }
             }
