@@ -12,6 +12,8 @@ using Mka.Api.Infrastructure;
 using Mka.Api.Repositories;
 using Azure.AI.OpenAI;
 using OpenAI.Chat;
+using Azure.Search.Documents.Indexes;
+using Mka.Rag;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,14 +37,21 @@ builder.Services.AddSingleton(_ =>
     return service.GetBlobContainerClient(storage["Container"]);
 });
 
-// One ChatClient for the whole app: it is thread-safe, reuses HTTP connections
-// and caches the Entra token, so a singletone is the recommended lifetime.
+// One AzureOpenAIClient, shared by the chat and embedding clients (same endpoint, same credential).
+builder.Services.AddSingleton(_ =>
+    new AzureOpenAIClient(new Uri(builder.Configuration["AzureOpenAI:Endpoint"]!), credential)); // no key
+
+builder.Services.AddSingleton(sp => sp.GetRequiredService<AzureOpenAIClient>()
+    .GetChatClient(builder.Configuration["AzureOpenAI:ChatDeployment"])); // deployment name, not model name
+
+builder.Services.AddSingleton(sp => sp.GetRequiredService<AzureOpenAIClient>()
+    .GetEmbeddingClient(builder.Configuration["AzureOpenAI:EmbeddingDeployment"]));
+
 builder.Services.AddSingleton(_ =>
 {
-    var ai = builder.Configuration.GetSection("AzureOpenAI");
-    var client = new AzureOpenAIClient(new Uri(ai["Endpoint"]!), credential); // no key
-
-    return client.GetChatClient(ai["ChatDeployment"]); //deployment name, not model name
+    var search = builder.Configuration.GetSection("Search");
+    var indexClient = new SearchIndexClient(new Uri(search["Endpoint"]!), credential); // no key
+    return new KnowledgeIndex(indexClient, search["IndexName"]!);
 });
 
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(
