@@ -60,6 +60,7 @@ jobs:
           package: publish/functions
 
   deploy-prod:
+    if: false # prod retired on Dec 2; set to true to re-enable
     needs: deploy
     runs-on: ubuntu-latest
     environment: production
