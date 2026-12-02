@@ -56,8 +56,9 @@ jobs:
           package: publish/api
       - uses: azure/functions-action@v1
         with:
-          app-name: func-mka-bahman
+          app-name: func-mka-bahman-flex
           package: publish/functions
+          sku: flexconsumption
 
   deploy-prod:
     if: false # prod retired on Dec 2; set to true to re-enable

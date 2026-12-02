@@ -14,7 +14,7 @@ public class ProcessDocument(
 
     [Function(nameof(ProcessDocument))]
     public async Task Run(
-        [BlobTrigger("documents/{name}", Connection = "DocsStorage")] byte[] content,
+        [BlobTrigger("documents/{name}", Source = BlobTriggerSource.EventGrid, Connection = "DocsStorage")] byte[] content,
         string name,
         CancellationToken ct)
     {
