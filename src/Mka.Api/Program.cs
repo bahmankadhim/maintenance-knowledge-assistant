@@ -26,12 +26,9 @@ builder.Services.AddControllers()
 builder.Services.AddScoped<IEquipmentRepository, EfEquipmentRepository>();
 builder.Services.AddScoped<IWorkOrderRepository, EfWorkOrderRepository>();
 
-// Core Tools (func start) sets AZURE_FUNCTIONS_ENVIRONMENT=Development locally.
-// Don't use WEBSITE_INSTANCE_ID: Flex Consumption does not set it.
-var isLocal = Environment.GetEnvironmentVariable("AZURE_FUNCTIONS_ENVIRONMENT") == "Development";
-TokenCredential credential = isLocal
-    ? new AzureCliCredential()
-    : new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned);
+TokenCredential credential = builder.Environment.IsDevelopment()
+    ? new AzureCliCredential()                                       // laptop: your az login
+    : new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned); // Azure: the web app's identity
 
 builder.Services.AddSingleton(_ =>
 {

@@ -10,8 +10,10 @@ using Microsoft.Extensions.Hosting;
 var builder = FunctionsApplication.CreateBuilder(args);
 var config = builder.Configuration;
 
-// On Azure, App Service sets WEBSITE_INSTANCE_ID. Locally it is missing.
-TokenCredential credential = Environment.GetEnvironmentVariable("WEBSITE_INSTANCE_ID") is null
+// Core Tools (func start) sets AZURE_FUNCTIONS_ENVIRONMENT=Development locally.
+// Don't use WEBSITE_INSTANCE_ID: Flex Consumption does not set it.
+var isLocal = Environment.GetEnvironmentVariable("AZURE_FUNCTIONS_ENVIRONMENT") == "Development";
+TokenCredential credential = isLocal
     ? new AzureCliCredential()
     : new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned);
 
